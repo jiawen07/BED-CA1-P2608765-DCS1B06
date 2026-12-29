@@ -4,7 +4,7 @@
     import * as schema from './schema.js';
 
     const client = createClient({
-    url: 'file:./myApp.db',
+        url: 'file:./myApp.db',
     });
 
     export const db = drizzle(client, { schema });

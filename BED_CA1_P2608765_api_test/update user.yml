@@ -1,0 +1,22 @@
+info:
+  name: update user
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://localhost:3000/users/6
+  body:
+    type: json
+    data: |
+      {
+        "username": "johnny"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

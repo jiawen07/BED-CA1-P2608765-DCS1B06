@@ -1,0 +1,15 @@
+info:
+  name: get player ingredients by dish
+  type: http
+
+http:
+  method: GET
+  url: http://localhost:3000/api/player-ingredients/user/1/dish/Ice%20Cream
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

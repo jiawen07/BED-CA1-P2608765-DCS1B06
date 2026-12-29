@@ -1,10 +1,10 @@
 info:
-  name: users GET by user id
+  name: delete dish
   type: http
 
 http:
-  method: GET
-  url: http://localhost:3000/users/2
+  method: DELETE
+  url: http://localhost:3000/api/dishes/3
   auth: inherit
 
 settings:
@@ -12,3 +12,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

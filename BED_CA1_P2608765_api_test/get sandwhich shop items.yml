@@ -1,0 +1,15 @@
+info:
+  name: get sandwhich shop items
+  type: http
+
+http:
+  method: GET
+  url: http://localhost:3000/api/shop-items/dish/Sandwich
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

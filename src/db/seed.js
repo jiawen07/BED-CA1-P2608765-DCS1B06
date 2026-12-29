@@ -1,132 +1,55 @@
-import { execSync } from "node:child_process";
-import { sql } from "drizzle-orm";
+    import { execSync } from "node:child_process";
+    import { sql } from "drizzle-orm";
+    import { db } from "./connection.js";
+    import { users, dishes, playerIngredients } from "./schema.js";
 
-import { db } from "./connection.js";
-import { users, userProfiles } from "./schema.js";
+    // Five demo users
+    const demoUsers = [
+      { username: "alice", email: "alice@example.com" },
+      { username: "ben", email: "ben@example.com" },
+      { username: "charlie", email: "charlie@example.com" },
+      { username: "diana", email: "diana@example.com" },
+      { username: "ethan", email: "ethan@example.com" }
+    ];
 
-// ======================================================
-// Sample data
-// ======================================================
+    // Game dishes
+    const demoDishes = [
+    { name: "Ice Cream", price: 2, cookingTime: 3 }
+    ];
 
-// Five demo users
-const demoUsers = [
-  { username: "alice", email: "alice@example.com" },
-  { username: "ben", email: "ben@example.com" },
-  { username: "charlie", email: "charlie@example.com" },
-  { username: "diana", email: "diana@example.com" },
-  { username: "ethan", email: "ethan@example.com" }
-];
+    async function seed() {
+      try {
+        console.log("Dropping existing tables...");
 
-// Five demo profiles
-// Each profile corresponds to a user at the same index
-// in the demoUsers array.
-const demoProfiles = [
-  {
-    firstName: "Alice",
-    lastName: "Tan",
-    bio: "Enjoys web development and UI design."
-  },
-  {
-    firstName: "Ben",
-    lastName: "Lim",
-    bio: "Interested in cybersecurity and networking."
-  },
-  {
-    firstName: "Charlie",
-    lastName: "Wong",
-    bio: "Enjoys coding games and mobile applications."
-  },
-  {
-    firstName: "Diana",
-    lastName: "Lee",
-    bio: "Interested in artificial intelligence."
-  },
-  {
-    firstName: "Ethan",
-    lastName: "Goh",
-    bio: "Enjoys working with databases and APIs."
-  }
-];
+        await db.run(sql`DROP TABLE IF EXISTS rewards`);
+        await db.run(sql`DROP TABLE IF EXISTS dish_steps`);
+        await db.run(sql`DROP TABLE IF EXISTS orders`);
+        await db.run(sql`DROP TABLE IF EXISTS user_profiles`);
+        await db.run(sql`DROP TABLE IF EXISTS dishes`);
+        await db.run(sql`DROP TABLE IF EXISTS users`);
+        await db.run(sql`DROP TABLE IF EXISTS player_ingredients`);
 
-// ======================================================
-// Seeding process
-// ======================================================
+        console.log("Recreating tables...");
+        execSync("npx drizzle-kit push", { stdio: "inherit" });
 
-console.log("Creating tables from schema...");
+        console.log("Inserting sample data...");
 
-async function seed() {
-  try {
-    console.log("Dropping existing tables...");
+        const insertedUsers = await db.insert(users)
+          .values(demoUsers)
+          .returning();
 
-    // DROP TABLE removes all data and resets
-    // the AUTOINCREMENT counter.
-    //
-    // Drop child tables before parent tables
-    // because they contain foreign keys to users.
-    await db.run(sql`DROP TABLE IF EXISTS user_profiles`);
-    await db.run(sql`DROP TABLE IF EXISTS users`);
+        const insertedDishes = await db.insert(dishes)
+          .values(demoDishes)
+          .returning();
 
-    console.log("Recreating tables from schema...");
+        console.log("Users created:", insertedUsers.length);
+        console.log("Dishes created:", insertedDishes.length);
+        console.log("Seeding completed successfully!");
 
-    // Drizzle Kit recreates tables based on schema.js
-    execSync("npx drizzle-kit push", {
-      stdio: "inherit"
-    });
+      } catch (error) {
+        console.error("Seeding failed:", error);
+        process.exitCode = 1;
+      }
+    }
 
-    console.log("Inserting sample data...");
-
-    // Insert users first, because profiles need user IDs.
-    // SQLite RETURNING gives us the generated IDs.
-    const insertedUsers = await db
-      .insert(users)
-      .values(demoUsers)
-      .returning();
-
-    // Prepare profiles with the actual user IDs.
-    // The index links each profile to its corresponding user.
-    const profilesToInsert = demoProfiles.map(
-      (profile, index) => ({
-        userId: insertedUsers[index].id,
-        ...profile
-      })
-    );
-
-    // Insert all five profiles.
-    const insertedProfiles = await db
-      .insert(userProfiles)
-      .values(profilesToInsert)
-      .returning();
-
-    // ==================================================
-    // Summary
-    // ==================================================
-
-    console.log("\n==================================");
-    console.log("       SEEDING SUMMARY");
-    console.log("==================================");
-
-    console.log(`Users created: ${insertedUsers.length}`);
-    console.log(`Profiles created: ${insertedProfiles.length}`);
-
-    console.log("\nCreated Users and Profiles:");
-
-    console.table(
-      insertedUsers.map((user, index) => ({
-        UserID: user.id,
-        Username: user.username,
-        Email: user.email,
-        ProfileID: insertedProfiles[index].id,
-        FirstName: insertedProfiles[index].firstName,
-        LastName: insertedProfiles[index].lastName
-      }))
-    );
-
-    console.log("\nSeeding completed successfully!");
-
-  } catch (error) {
-    console.error("Seeding failed:", error);
-    process.exitCode = 1;
-  }
-}
-
-await seed();
+    await seed();

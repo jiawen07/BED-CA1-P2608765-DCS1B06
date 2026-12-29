@@ -1,0 +1,22 @@
+info:
+  name: create order
+  type: http
+
+http:
+  method: POST
+  url: http://localhost:3000/api/orders
+  body:
+    type: json
+    data: |-
+      {
+        "userId": 1,
+        "dishId": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
