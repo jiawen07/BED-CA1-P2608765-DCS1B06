@@ -4,9 +4,11 @@
 
     // USERS
     export const users = sqliteTable('users', {
-        id: integer('id').primaryKey({ autoIncrement: true }),
+        id: text('user_id').primaryKey(),
+
         username: text('username').notNull().unique(),
         email: text('email').notNull().unique(),
+        password: text('password'),
 
         // Game information
         coins: integer('coins').notNull().default(0),
@@ -22,7 +24,7 @@
     export const userProfiles = sqliteTable('user_profiles', {
         id: integer('id').primaryKey({ autoIncrement: true }),
 
-        userId: integer('user_id').notNull().unique()
+        userId: text('user_id').notNull().unique()
             .references(() => users.id),
 
         firstName: text('first_name'),
@@ -46,7 +48,7 @@
     export const orders = sqliteTable('orders', {
         id: integer('id').primaryKey({ autoIncrement: true }),
 
-        userId: integer('user_id').notNull()
+        userId: text('user_id').notNull()
             .references(() => users.id),
 
         dishId: integer('dish_id').notNull()
@@ -62,7 +64,6 @@
         completedAt: integer('completed_at', { mode: 'timestamp' })
     });
 
-
     // DISH STEPS
     export const dishSteps = sqliteTable('dish_steps', {
         id: integer('id').primaryKey({ autoIncrement: true }),
@@ -74,16 +75,14 @@
         instruction: text('instruction').notNull()
     });
 
-
     // REWARDS
     export const rewards = sqliteTable('rewards', {
         id: integer('id').primaryKey({ autoIncrement: true }),
 
-        userId: integer('user_id').notNull()
+        userId: text('user_id').notNull()
             .references(() => users.id),
 
         rewardType: text('reward_type').notNull(),
-
         amount: integer('amount').notNull(),
 
         createdAt: integer('created_at', { mode: 'timestamp' })
@@ -91,32 +90,29 @@
             .default(sql`(unixepoch())`)
     });
 
-
     // PLAYER INGREDIENTS
     export const playerIngredients = sqliteTable('player_ingredients', {
         id: integer('id').primaryKey({ autoIncrement: true }),
 
-        userId: integer('user_id').notNull()
+        userId: text('user_id').notNull()
             .references(() => users.id),
 
         ingredientName: text('ingredient_name').notNull(),
         itemType: text('item_type').notNull(),
-
         dishType: text('dish_type').notNull(),
 
         createdAt: integer('created_at', { mode: 'timestamp' })
             .notNull()
             .default(sql`(unixepoch())`)
     });
+
     // SHOP ITEMS
     export const shopItems = sqliteTable('shop_items', {
         id: integer('id').primaryKey({ autoIncrement: true }),
 
         itemName: text('item_name').notNull(),
         itemType: text('item_type').notNull(),
-
         dishType: text('dish_type').notNull(),
-
         price: integer('price').notNull()
     });
 
@@ -130,5 +126,3 @@
         ingredientName: text('ingredient_name').notNull(),
         itemType: text('item_type').notNull()
     });
-    
-    

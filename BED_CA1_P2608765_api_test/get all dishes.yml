@@ -1,6 +1,7 @@
 info:
   name: get all dishes
   type: http
+  seq: 19
 
 http:
   method: GET

@@ -1,17 +1,15 @@
 info:
-  name: create dish step
+  name: update a dish step
   type: http
 
 http:
-  method: POST
-  url: http://localhost:3000/api/dish-steps
+  method: PUT
+  url: http://localhost:3000/api/dish-steps/13
   body:
     type: json
     data: |-
       {
-        "dishId": 1,
-        "stepNumber": 5,
-        "instruction": "Serve the ice cream to the customer"
+        "instruction": "Add a cherry and chocolate sauce on top."
       }
   auth: inherit
 

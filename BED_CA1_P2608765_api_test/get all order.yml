@@ -1,6 +1,7 @@
 info:
   name: get all order
   type: http
+  seq: 20
 
 http:
   method: GET

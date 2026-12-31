@@ -1,6 +1,7 @@
 info:
   name: get player ingredients by dish
   type: http
+  seq: 29
 
 http:
   method: GET

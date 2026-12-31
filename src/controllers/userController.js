@@ -1,162 +1,179 @@
-  import {
+
+import { randomUUID } from "node:crypto";
+
+import {
     findUserById,
+    findAllUsers,
     insertUser,
     updateUserById,
     deleteUserById,
     findUsersByUsername
-  } from "../models/userModel.js";
+} from "../models/userModel.js";
 
-  // GET /users/:id
-  export async function getUserById(req, res, next) {
+// GET /users - Retrieve all users
+export async function getAllUsers(req, res, next) {
     try {
-      const id = Number(req.params.id);
+        const allUsers = await findAllUsers();
 
-      if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-          error: "Invalid user ID"
-        });
-      }
-
-      const user = await findUserById(id);
-
-      if (!user) {
-        return res.status(404).json({
-          error: "User not found"
-        });
-      }
-
-      return res.status(200).json(user);
+        return res.status(200).json(allUsers);
 
     } catch (error) {
-      next(error);
+        next(error);
     }
-  }
+}
 
-  // POST /users
-  export async function createUser(req, res, next) {
+// GET /users/:id
+export async function getUserById(req, res, next) {
     try {
-      const { username, email } = req.body || {};
+        const id = req.params.id;
 
-      if (
-        typeof username !== "string" ||
-        typeof email !== "string" ||
-        !username.trim() ||
-        !email.trim()
-      ) {
-        return res.status(400).json({
-          error: "Username and email are required"
-        });
-      }
+        if (typeof id !== "string" || !id.trim()) {
+            return res.status(400).json({
+                error: "Invalid user ID"
+            });
+        }
 
-      const newUser = await insertUser({
-        username: username.trim(),
-        email: email.trim()
-      });
+        const user = await findUserById(id);
 
-      return res.status(201).json(newUser);
+        if (!user) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        return res.status(200).json(user);
 
     } catch (error) {
-      if (error.message?.includes("UNIQUE constraint failed")) {
-        return res.status(409).json({
-          error: "Username or email already exists"
-        });
-      }
-
-      next(error);
+        next(error);
     }
-  }
+}
 
-  // PUT /users/:id
-  export async function updateUser(req, res, next) {
+// POST /users
+export async function createUser(req, res, next) {
     try {
-      const id = Number(req.params.id);
-      const userData = req.body || {};
+        const { username, email, password } = req.body || {};
 
-      if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-          error: "Invalid user ID"
+        if (
+            typeof username !== "string" ||
+            typeof email !== "string" ||
+            !username.trim() ||
+            !email.trim()
+        ) {
+            return res.status(400).json({
+                error: "Username and email are required"
+            });
+        }
+
+        const newUser = await insertUser({
+            id: `usr_${randomUUID()}`,
+            username: username.trim(),
+            email: email.trim(),
+            ...(typeof password === "string" ? { password } : {})
         });
-      }
 
-      const allowedFields = ["username", "email"];
-
-      const invalidFields = Object.keys(userData).filter(
-        field => !allowedFields.includes(field)
-      );
-
-      if (Object.keys(userData).length === 0 || invalidFields.length > 0) {
-        return res.status(400).json({
-          error: "Only username and email can be updated"
-        });
-      }
-
-      const updatedUser = await updateUserById(id, userData);
-
-      if (!updatedUser) {
-        return res.status(404).json({
-          error: "User not found"
-        });
-      }
-
-      return res.status(200).json(updatedUser);
+        return res.status(201).json(newUser);
 
     } catch (error) {
-      if (error.message?.includes("UNIQUE constraint failed")) {
-        return res.status(409).json({
-          error: "Username already exists"
-        });
-      }
+        if (error.message?.includes("UNIQUE constraint failed")) {
+            return res.status(409).json({
+                error: "Username or email already exists"
+            });
+        }
 
-      next(error);
+        next(error);
     }
-  }
+}
 
-  // DELETE /users/:id
-  export async function deleteUser(req, res, next) {
+// PUT /users/:id
+export async function updateUser(req, res, next) {
     try {
-      const id = Number(req.params.id);
+        const id = req.params.id;
+        const userData = req.body || {};
 
-      if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-          error: "Invalid user ID"
-        });
-      }
+        if (typeof id !== "string" || !id.trim()) {
+            return res.status(400).json({
+                error: "Invalid user ID"
+            });
+        }
 
-      const deletedUser = await deleteUserById(id);
+        const allowedFields = ["username", "email"];
 
-      if (!deletedUser) {
-        return res.status(404).json({
-          error: "User not found"
-        });
-      }
+        const invalidFields = Object.keys(userData).filter(
+            field => !allowedFields.includes(field)
+        );
 
-      return res.status(200).json({
-        message: "User deleted successfully",
-        user: deletedUser
-      });
+        if (Object.keys(userData).length === 0 || invalidFields.length > 0) {
+            return res.status(400).json({
+                error: "Only username and email can be updated"
+            });
+        }
+
+        const updatedUser = await updateUserById(id, userData);
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        return res.status(200).json(updatedUser);
 
     } catch (error) {
-      next(error);
+        if (error.message?.includes("UNIQUE constraint failed")) {
+            return res.status(409).json({
+                error: "Username or email already exists"
+            });
+        }
+
+        next(error);
     }
-  }
+}
 
-
-  // GET /users?username=alice
-  export async function getUsersByUsername(req, res, next) {
+// DELETE /users/:id
+export async function deleteUser(req, res, next) {
     try {
-      const { username } = req.query;
+        const id = req.params.id;
 
-      if (typeof username !== "string" || !username.trim()) {
-        return res.status(400).json({
-          error: "Username query parameter is required"
+        if (typeof id !== "string" || !id.trim()) {
+            return res.status(400).json({
+                error: "Invalid user ID"
+            });
+        }
+
+        const deletedUser = await deleteUserById(id);
+
+        if (!deletedUser) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "User deleted successfully",
+            user: deletedUser
         });
-      }
-
-      const usersFound = await findUsersByUsername(username.trim());
-
-      return res.status(200).json(usersFound);
 
     } catch (error) {
-      next(error);
+        next(error);
     }
-  }
+}
+
+// GET /users/search?username=alice
+export async function getUsersByUsername(req, res, next) {
+    try {
+        const { username } = req.query;
+
+        if (typeof username !== "string" || !username.trim()) {
+            return res.status(400).json({
+                error: "Username query parameter is required"
+            });
+        }
+
+        const usersFound = await findUsersByUsername(username.trim());
+
+        return res.status(200).json(usersFound);
+
+    } catch (error) {
+        next(error);
+    }
+}

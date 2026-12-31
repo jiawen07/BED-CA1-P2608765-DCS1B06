@@ -53,3 +53,10 @@
 
     return results;
   }
+
+  // Find all users
+  export async function findAllUsers() {
+      const results = await db.select().from(users);
+
+    return results;
+    }

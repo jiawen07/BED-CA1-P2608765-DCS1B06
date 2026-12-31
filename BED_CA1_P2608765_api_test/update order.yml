@@ -1,6 +1,7 @@
 info:
   name: update order
   type: http
+  seq: 37
 
 http:
   method: PUT

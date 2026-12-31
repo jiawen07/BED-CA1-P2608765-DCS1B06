@@ -1,6 +1,7 @@
 info:
   name: get all shop items
   type: http
+  seq: 22
 
 http:
   method: GET

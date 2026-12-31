@@ -1,6 +1,7 @@
 info:
   name: create reward
   type: http
+  seq: 7
 
 http:
   method: POST

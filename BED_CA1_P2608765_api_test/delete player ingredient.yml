@@ -1,6 +1,7 @@
 info:
   name: delete player ingredient
   type: http
+  seq: 14
 
 http:
   method: DELETE

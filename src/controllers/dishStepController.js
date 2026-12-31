@@ -60,25 +60,51 @@
         }
     };
 
-    /// PUT update dish step
+
+    // PUT update dish step
     export const updateDishStepController = async (req, res, next) => {
         try {
             const id = Number(req.params.id);
 
             if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({ error: "Invalid dish step ID" });
+                return res.status(400).json({
+                    error: "Invalid dish step ID"
+                });
             }
 
-            if (!req.body || Object.keys(req.body).length === 0) {
+            const { dishId, stepNumber, instruction } = req.body || {};
+
+            if (Object.keys(req.body || {}).length === 0) {
                 return res.status(400).json({
                     error: "At least one field is required"
                 });
             }
 
-            const updatedStep = await updateDishStep(id, req.body);
+            if (
+                ("dishId" in req.body &&
+                    (!Number.isInteger(dishId) || dishId <= 0)) ||
+                ("stepNumber" in req.body &&
+                    (!Number.isInteger(stepNumber) || stepNumber <= 0)) ||
+                ("instruction" in req.body &&
+                    (typeof instruction !== "string" || !instruction.trim()))
+            ) {
+                return res.status(400).json({
+                    error: "Invalid dish step details"
+                });
+            }
+
+            const stepData = { ...req.body };
+
+            if (stepData.instruction) {
+                stepData.instruction = stepData.instruction.trim();
+            }
+
+            const updatedStep = await updateDishStep(id, stepData);
 
             if (!updatedStep) {
-                return res.status(404).json({ error: "Dish step not found" });
+                return res.status(404).json({
+                    error: "Dish step not found"
+                });
             }
 
             res.status(200).json(updatedStep);

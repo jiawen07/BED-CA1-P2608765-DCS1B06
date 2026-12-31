@@ -1,6 +1,7 @@
 info:
   name: get all user profiles
   type: http
+  seq: 23
 
 http:
   method: GET
@@ -13,4 +14,3 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: true
-​

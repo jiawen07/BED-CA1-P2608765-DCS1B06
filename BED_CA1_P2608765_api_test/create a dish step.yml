@@ -1,0 +1,24 @@
+info:
+  name: create a dish step
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:3000/api/dish-steps
+  body:
+    type: json
+    data: |-
+      {
+        "dishId": 1,
+        "stepNumber": 5,
+        "instruction": "Add a cherry on top."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,6 +1,7 @@
 info:
   name: get sandwhich shop items
   type: http
+  seq: 33
 
 http:
   method: GET

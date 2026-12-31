@@ -1,6 +1,7 @@
 info:
   name: get all dish steps
   type: http
+  seq: 18
 
 http:
   method: GET

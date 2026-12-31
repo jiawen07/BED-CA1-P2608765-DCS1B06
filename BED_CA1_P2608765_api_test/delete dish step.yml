@@ -1,6 +1,7 @@
 info:
   name: delete dish step
   type: http
+  seq: 12
 
 http:
   method: DELETE

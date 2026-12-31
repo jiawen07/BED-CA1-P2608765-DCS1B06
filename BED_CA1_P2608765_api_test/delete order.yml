@@ -1,6 +1,7 @@
 info:
   name: delete order
   type: http
+  seq: 13
 
 http:
   method: DELETE

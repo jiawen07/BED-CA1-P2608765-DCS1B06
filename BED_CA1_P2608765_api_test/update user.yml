@@ -1,7 +1,7 @@
 info:
   name: update user
   type: http
-  seq: 3
+  seq: 40
 
 http:
   method: PUT

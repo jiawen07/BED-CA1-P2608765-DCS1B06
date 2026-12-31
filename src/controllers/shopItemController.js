@@ -1,152 +1,155 @@
-    import {
-        getAllShopItems,
-        getShopItemsByDishType,
-        createShopItem,
-        deleteShopItem,
-        purchaseShopItem
-    } from '../models/shopItemModel.js';
 
-    // Get all shop items
-    export const getAllShopItemsController = async (req, res) => {
-        try {
-            const items = await getAllShopItems();
-            res.status(200).json(items);
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ error: 'Internal server error' });
-        }
-    };
+import {
+    getAllShopItems,
+    getShopItemsByDishType,
+    createShopItem,
+    deleteShopItem,
+    purchaseShopItem
+} from '../models/shopItemModel.js';
 
-    // Get shop items by dish type
-    export const getShopItemsByDishTypeController = async (req, res) => {
-        try {
-            const dishType = req.params.dishType;
+// Get all shop items
+export const getAllShopItemsController = async (req, res) => {
+    try {
+        const items = await getAllShopItems();
+        res.status(200).json(items);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
 
-            if (typeof dishType !== 'string' || !dishType.trim()) {
-                return res.status(400).json({
-                    error: 'Valid dish type is required'
-                });
-            }
+// Get shop items by dish type
+export const getShopItemsByDishTypeController = async (req, res) => {
+    try {
+        const dishType = req.params.dishType;
 
-            const items = await getShopItemsByDishType(dishType.trim());
-
-            res.status(200).json(items);
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                error: 'Internal server error'
+        if (typeof dishType !== 'string' || !dishType.trim()) {
+            return res.status(400).json({
+                error: 'Valid dish type is required'
             });
         }
-    };
 
-    // Create a shop item
-    export const createShopItemController = async (req, res) => {
-        try {
-            const { itemName, itemType, dishType, price } = req.body || {};
+        const items = await getShopItemsByDishType(dishType.trim());
 
-            if (
-                typeof itemName !== 'string' || !itemName.trim() ||
-                typeof itemType !== 'string' || !itemType.trim() ||
-                typeof dishType !== 'string' || !dishType.trim()
-            ) {
-                return res.status(400).json({
-                    error: 'Valid item name, item type and dish type are required'
-                });
-            }
+        res.status(200).json(items);
 
-            if (!Number.isInteger(price) || price <= 0) {
-                return res.status(400).json({
-                    error: 'Price must be a positive whole number'
-                });
-            }
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Internal server error'
+        });
+    }
+};
 
-            const newItem = await createShopItem({
-                itemName: itemName.trim(),
-                itemType: itemType.trim(),
-                dishType: dishType.trim(),
-                price
-            });
+// Create a shop item
+export const createShopItemController = async (req, res) => {
+    try {
+        const { itemName, itemType, dishType, price } = req.body || {};
 
-            res.status(201).json(newItem[0]);
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                error: 'Internal server error'
+        if (
+            typeof itemName !== 'string' || !itemName.trim() ||
+            typeof itemType !== 'string' || !itemType.trim() ||
+            typeof dishType !== 'string' || !dishType.trim()
+        ) {
+            return res.status(400).json({
+                error: 'Valid item name, item type and dish type are required'
             });
         }
-    };
 
-    // Delete a shop item
-    export const deleteShopItemController = async (req, res) => {
-        try {
-            const id = Number(req.params.id);
-
-            if (!Number.isInteger(id) || id <= 0) {
-                return res.status(400).json({
-                    error: 'Invalid shop item ID'
-                });
-            }
-
-            const deletedItem = await deleteShopItem(id);
-
-            if (!deletedItem || deletedItem.length === 0) {
-                return res.status(404).json({
-                    error: 'Shop item not found'
-                });
-            }
-
-            res.status(200).json({
-                message: 'Shop item deleted successfully',
-                item: deletedItem[0]
-            });
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                error: 'Internal server error'
+        if (!Number.isInteger(price) || price <= 0) {
+            return res.status(400).json({
+                error: 'Price must be a positive whole number'
             });
         }
-    };
 
-    // Purchase a shop item
-    export const purchaseShopItemController = async (req, res) => {
-        try {
-            const { userId, itemId } = req.body || {};
+        const newItem = await createShopItem({
+            itemName: itemName.trim(),
+            itemType: itemType.trim(),
+            dishType: dishType.trim(),
+            price
+        });
 
-            if (!Number.isInteger(userId) || userId <= 0) {
-                return res.status(400).json({
-                    error: 'Invalid user ID'
-                });
-            }
+        res.status(201).json(newItem[0]);
 
-            if (!Number.isInteger(itemId) || itemId <= 0) {
-                return res.status(400).json({
-                    error: 'Invalid shop item ID'
-                });
-            }
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Internal server error'
+        });
+    }
+};
 
-            const result = await purchaseShopItem(userId, itemId);
+// Delete a shop item
+export const deleteShopItemController = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
-            if (result.error === 'Shop item not found' ||
-                result.error === 'User not found') {
-                return res.status(404).json(result);
-            }
-
-            if (
-                result.error === 'Not enough coins' ||
-                result.error === 'You already own this item'
-            ) {
-                return res.status(400).json(result);
-            }
-
-            res.status(200).json(result);
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                error: 'Internal server error'
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                error: 'Invalid shop item ID'
             });
         }
-    };
+
+        const deletedItem = await deleteShopItem(id);
+
+        if (!deletedItem || deletedItem.length === 0) {
+            return res.status(404).json({
+                error: 'Shop item not found'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Shop item deleted successfully',
+            item: deletedItem[0]
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Internal server error'
+        });
+    }
+};
+
+// Purchase a shop item
+export const purchaseShopItemController = async (req, res) => {
+    try {
+        const { userId, itemId } = req.body || {};
+
+        if (typeof userId !== 'string' || !userId.trim()) {
+            return res.status(400).json({
+                error: 'Invalid user ID'
+            });
+        }
+
+        if (!Number.isInteger(itemId) || itemId <= 0) {
+            return res.status(400).json({
+                error: 'Invalid shop item ID'
+            });
+        }
+
+        const result = await purchaseShopItem(userId.trim(), itemId);
+
+        if (
+            result.error === 'Shop item not found' ||
+            result.error === 'User not found'
+        ) {
+            return res.status(404).json(result);
+        }
+
+        if (
+            result.error === 'Not enough coins' ||
+            result.error === 'You already own this item'
+        ) {
+            return res.status(400).json(result);
+        }
+
+        res.status(200).json(result);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Internal server error'
+        });
+    }
+};

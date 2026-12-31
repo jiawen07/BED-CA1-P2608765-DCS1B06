@@ -1,6 +1,7 @@
 info:
   name: create shop items
   type: http
+  seq: 8
 
 http:
   method: POST

@@ -1,6 +1,7 @@
 info:
   name: get order ingredients
   type: http
+  seq: 28
 
 http:
   method: GET

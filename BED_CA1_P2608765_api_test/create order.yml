@@ -1,6 +1,7 @@
 info:
   name: create order
   type: http
+  seq: 5
 
 http:
   method: POST

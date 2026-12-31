@@ -1,6 +1,7 @@
 info:
   name: check deleted profile
   type: http
+  seq: 2
 
 http:
   method: GET

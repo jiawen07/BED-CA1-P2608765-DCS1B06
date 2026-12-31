@@ -1,6 +1,7 @@
 info:
   name: delete reward
   type: http
+  seq: 15
 
 http:
   method: DELETE

@@ -1,6 +1,7 @@
 info:
   name: purchase shop item
   type: http
+  seq: 35
 
 http:
   method: POST

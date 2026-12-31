@@ -1,6 +1,7 @@
 info:
   name: get ice cream shop items
   type: http
+  seq: 27
 
 http:
   method: GET

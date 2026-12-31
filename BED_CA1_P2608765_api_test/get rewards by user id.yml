@@ -1,6 +1,7 @@
 info:
   name: get rewards by user id
   type: http
+  seq: 32
 
 http:
   method: GET

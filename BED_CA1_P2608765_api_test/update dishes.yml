@@ -1,6 +1,7 @@
 info:
   name: update dishes
   type: http
+  seq: 36
 
 http:
   method: PUT

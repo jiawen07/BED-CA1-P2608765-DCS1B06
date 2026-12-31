@@ -1,6 +1,7 @@
 info:
   name: create player ingredient
   type: http
+  seq: 6
 
 http:
   method: POST

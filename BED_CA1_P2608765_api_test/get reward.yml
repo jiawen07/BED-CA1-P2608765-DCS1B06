@@ -1,6 +1,7 @@
 info:
   name: get reward
   type: http
+  seq: 31
 
 http:
   method: GET

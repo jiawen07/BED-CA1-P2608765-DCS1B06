@@ -1,6 +1,7 @@
 info:
   name: get all player ingredients
   type: http
+  seq: 21
 
 http:
   method: GET
